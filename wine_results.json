@@ -1,7 +1,7 @@
 {
-  "best_model": "RandomForest",
+  "best_model": "RandomForest(GridSearchCV)",
   "accuracy": 1.0,
-  "cv_accuracy": 0.9790640394088669,
+  "cv_accuracy": 0.9862068965517242,
   "results": [
     {
       "name": "LogisticRegression",
@@ -74,5 +74,7 @@
         "n_estimators": 100
       }
     }
-  ]
+  ],
+  "seed": 42,
+  "timestamp": "2026-12-19T14:42:01.716078+00:00"
 }

@@ -6,7 +6,7 @@ import logging
 import pickle
 import time
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sklearn.datasets import load_wine
 from sklearn.ensemble import RandomForestClassifier
@@ -122,8 +122,10 @@ def main() -> None:
     )
     fitted_models["RandomForest(GridSearchCV)"] = tuned_model
 
-    best_result = max(results, key=lambda item: item["accuracy"])
-    logging.info(f"최종 선택 모델: {best_result['name']} 정확도={best_result['accuracy']:.4f}")
+    # 모델 선택은 학습 데이터의 교차검증 점수로만 한다.
+    # 테스트 정확도로 고르면 테스트셋 정보가 선택에 새어 들어가 성능이 낙관적으로 보이기 때문.
+    best_result = max(results, key=lambda item: item["cv_accuracy"])
+    logging.info(f"최종 선택 모델: {best_result['name']} CV={best_result['cv_accuracy']:.4f} 테스트 정확도={best_result['accuracy']:.4f}")
 
     # 선택된 모델 저장
     if not args.no_save_model:
@@ -140,7 +142,7 @@ def main() -> None:
         "cv_accuracy": best_result["cv_accuracy"],
         "results": results,
         "seed": seed,
-        "timestamp": datetime.utcnow().isoformat() + "Z",
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
     json_path = out_dir / "wine_results.json"
     json_path.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
